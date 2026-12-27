@@ -1,6 +1,6 @@
 # Cargo BuildPass
 
-**Dependency-change review before compilation** · AliceLabs LLC · 0.2.2 registry candidate
+**Dependency-change review before compilation** · AliceLabs LLC · 0.2.2 released
 
 Rust dependencies may include build scripts and procedural macros, which run
 code during compilation. A lockfile diff alone does not explain changes to
@@ -27,6 +27,15 @@ Adversarial regression results and limitations: [pentest](docs/pentest.md).
 The legacy `gate` is still available as an **unsigned inventory comparison**;
 use `admit` for authenticated review and complete tool evidence.
 
+## Install from crates.io
+
+The first public release is [cargo-buildpass 0.2.2](https://crates.io/crates/cargo-buildpass/0.2.2). Its downloadable crate SHA-256 matches the [attested GitHub preview release](https://github.com/eddyflores100-lang/cargo-buildpass/releases/tag/v0.2.2). Installation from the registry was independently exercised in a clean installation root.
+
+```sh
+cargo install cargo-buildpass --version 0.2.2 --locked
+cargo buildpass --version
+```
+
 ## Install from GitHub
 
 Install directly from the public Git repository using a reviewed, full commit SHA:
@@ -36,7 +45,7 @@ cargo install --git https://github.com/eddyflores100-lang/cargo-buildpass --rev 
 cargo buildpass --version
 ```
 
-Use the exact commit listed on the [releases page](https://github.com/eddyflores100-lang/cargo-buildpass/releases). Do not install an unreviewed branch. The preview is not yet published to crates.io. See [release verification](docs/release.md) for binary provenance.
+Use the exact commit listed on the [releases page](https://github.com/eddyflores100-lang/cargo-buildpass/releases). Do not install an unreviewed branch. The 0.2.2 version is also available on crates.io. See [release verification](docs/release.md) for binary provenance.
 
 ## Install from this source
 
@@ -143,4 +152,4 @@ cargo build --release --locked
 We welcome reproducible independent reviews, benchmarks and interoperability examples.
 See [open collaboration issues](https://github.com/eddyflores100-lang/cargo-buildpass/issues), [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).
 
-MIT licensed. Preview source, not published to crates.io. See [LICENSE](LICENSE).
+MIT licensed. Source and the published crate are available for independent review. See [LICENSE](LICENSE).
