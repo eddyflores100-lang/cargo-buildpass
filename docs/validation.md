@@ -37,3 +37,27 @@ No tests on Windows or macOS and no external CI execution yet.
   is documented, real external scans/attestation verification remain unrun.
 - GitHub Actions is configured for Linux/Windows/macOS. Remote results must
   be read from GitHub; platform configuration is not platform validation.
+
+### Security recheck (27 December 2026)
+
+A real cargo-deny 0.22.3 scan of the first candidate detected
+[RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620)
+in curve25519-dalek 4.1.4. The advisory is specific to the AVX-512
+backend; we did not assume it was harmless or suppress it. Updated
+ed25519-dalek to 3.0.0 and curve25519-dalek to 5.1.1 (patched range).
+All 61 tests passed three more times on the corrected lockfile; fmt,
+Clippy, and release build passed. Subsequent real cargo-deny check with
+the checked-in deny.toml returned exit 0: advisories, bans, licenses and
+sources OK. Duplicate-version warnings are visible in the sanitized output.
+This is not a comprehensive security certification.
+
+Official cargo-deny, cargo-vet and gh release archives were SHA-256
+verified before executing in a separate local tool directory. Cargo-vet
+0.10.5 ran but returned error because the audit store was absent; no
+exemptions or invented audit records were created. GitHub CLI 2.108.0
+attestation invocation ran but required authentication; no verified
+attestation exists. See evidence/v02/*-sanitized.json. Local pathname
+redaction means the exported log bytes differ from the raw artifact;
+the raw artifact digest is retained explicitly for reference, not as
+an attestation of the exported file. GitHub CI must validate the new
+commit again on all three OSes.
