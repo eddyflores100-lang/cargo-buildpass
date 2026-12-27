@@ -1,0 +1,323 @@
+{
+  "scope": "Local trusted-component integration checks; not signed; no private paths or credentials included",
+  "date": "2026-12-27",
+  "cargo-deny": {
+    "version": "cargo-deny 0.22.3",
+    "status": "passed",
+    "exit_code": 0,
+    "checks": "advisories ok, bans ok, licenses ok, sources ok; duplicate warnings retained",
+    "input_sha256": {
+      "binary": "5e7b8eeebfd444dad8e949ca7ba2148091fd56e5a7e6464dc59c76a2225f81ad",
+      "manifest": "09c4b1bca7f59eeaf0a5be6c408a7f4a7a49687c2a70acd2ef0d184a8ba3a73a",
+      "lockfile": "2dfd7ab13de9502644759808825ab38aa1e60f48cc29c83c9175bd224c45898d",
+      "deny-config": "f807c1f4286d892c89a0f42b14e779d0cc2b159f21d53493c3f6b16ff100298d"
+    },
+    "raw_report_sha256": "f39e182bed4238ba8be922b3c078bcbb7deb6412ee149c37156133093e342d42"
+  },
+  "cargo-vet": {
+    "version": "cargo-vet 0.10.5",
+    "status": "failed",
+    "exit_code": 255,
+    "conclusion": "fail (vetting)",
+    "missing_count": 39,
+    "failures": [
+      {
+        "name": "block-buffer",
+        "version": "0.10.4",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "block-buffer",
+        "version": "0.12.3",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "cfg-if",
+        "version": "1.0.5",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "cpufeatures",
+        "version": "0.2.17",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "cpufeatures",
+        "version": "0.3.2",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "crypto-common",
+        "version": "0.1.7",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "crypto-common",
+        "version": "0.2.2",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "curve25519-dalek",
+        "version": "5.1.1",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "curve25519-dalek-derive",
+        "version": "0.1.1",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "digest",
+        "version": "0.10.7",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "digest",
+        "version": "0.11.3",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "ed25519",
+        "version": "3.0.0",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "ed25519-dalek",
+        "version": "3.0.0",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "fiat-crypto",
+        "version": "0.3.0",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "generic-array",
+        "version": "0.14.7",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "hex",
+        "version": "0.4.3",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "hybrid-array",
+        "version": "0.4.16",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "itoa",
+        "version": "1.0.19",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "libc",
+        "version": "0.2.192",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "memchr",
+        "version": "2.8.4",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "proc-macro2",
+        "version": "1.0.112",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "quote",
+        "version": "1.0.47",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "rustc_version",
+        "version": "0.4.1",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "semver",
+        "version": "1.0.28",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "serde",
+        "version": "1.0.230",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "serde_core",
+        "version": "1.0.230",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "serde_derive",
+        "version": "1.0.230",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "serde_json",
+        "version": "1.0.157",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "sha2",
+        "version": "0.10.9",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "sha2",
+        "version": "0.11.0",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "signature",
+        "version": "3.0.0",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "subtle",
+        "version": "2.6.1",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "syn",
+        "version": "2.0.119",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "syn",
+        "version": "3.0.10",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "typenum",
+        "version": "1.20.1",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "unicode-ident",
+        "version": "1.0.27",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "version_check",
+        "version": "0.9.5",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "zeroize",
+        "version": "1.9.2",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      },
+      {
+        "name": "zmij",
+        "version": "1.0.23",
+        "missing_criteria": [
+          "safe-to-deploy"
+        ]
+      }
+    ],
+    "input_sha256": {
+      "binary": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+      "cargo_subcommand": "49a4e65981262f72ea552979b3364b34e35678bf46536a0051b1c0c815d15743",
+      "manifest": "09c4b1bca7f59eeaf0a5be6c408a7f4a7a49687c2a70acd2ef0d184a8ba3a73a",
+      "lockfile": "2dfd7ab13de9502644759808825ab38aa1e60f48cc29c83c9175bd224c45898d",
+      "vet:config.toml": "59a01b16d2e3411ebc1685b0a6ccfddb633695e3fe0f18780b519f9fdf373a03",
+      "vet:audits.toml": "628720e4cf05595b314bd06d3bb73e6434e3d3be10f1a394dfbbfe6ea248403c",
+      "vet:imports.lock": "ff01c4f0f1a725196404edd25fbab0b4ad073de1264fa124b92e2344ec39eb7a"
+    },
+    "raw_report_sha256": "15feeabdd134ddaa95875ac596cb94309372a18e3192eca16975256b4b013871",
+    "peer_import": "Mozilla pinned candidate failed TLS certificate verification; no import trusted or accepted"
+  },
+  "gh-attestation": {
+    "version": "gh version 2.108.0 (2026-12-16)",
+    "status": "failed",
+    "exit_code": 4,
+    "reason": "GitHub CLI authentication unavailable; local artifact is not asserted to possess provenance",
+    "raw_report_sha256": "4a28d799635e2f8a449b4433468a9bb2b4ae26fb9fcb75cbf61e908b810081f6"
+  },
+  "synthetic_adapter_tests": {
+    "tests_per_round": 11,
+    "rounds": 3,
+    "failed": 0
+  },
+  "source_baseline": "0.2.0 dependency graph before release metadata changes; not a 0.2.1 provenance record"
+}

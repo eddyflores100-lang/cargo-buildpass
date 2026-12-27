@@ -1,0 +1,127 @@
+name: Build and attest preview release
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/preview-release.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: preview-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'eddyflores100-lang/cargo-buildpass' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            executable: cargo-buildpass
+          - os: windows-latest
+            platform: windows
+            executable: cargo-buildpass.exe
+          - os: macos-latest
+            platform: macos
+            executable: cargo-buildpass
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy
+      - run: cargo +1.101.0 fmt --check
+      - run: cargo +1.101.0 test --locked
+      - run: cargo +1.101.0 clippy --locked --all-targets -- -D warnings
+      - run: cargo +1.101.0 package --locked
+      - run: cargo +1.101.0 install --path . --locked --root installed
+      - name: Prepare binary and verify installation
+        shell: bash
+        env:
+          BINARY: ${{ matrix.executable }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          installed/bin/"$BINARY" --version | grep -Fx 'cargo-buildpass 0.2.1'
+          installed/bin/"$BINARY" --help >/dev/null
+          mkdir -p dist
+          python -c 'import os,platform,shutil; from pathlib import Path; b=os.environ["BINARY"]; name="cargo-buildpass-0.2.1-"+os.environ["PLATFORM"]+"-"+platform.machine().lower()+(".exe" if b.endswith(".exe") else ""); shutil.copyfile(Path("installed/bin")/b,Path("dist")/name)'
+          if [ "$PLATFORM" = linux ]; then
+            python3 examples/pentest-local.py installed/bin/"$BINARY"
+            python3 examples/test-collect-tool.py
+            cp target/package/cargo-buildpass-0.2.1.crate dist/
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preview-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+  deny:
+    if: github.repository == 'eddyflores100-lang/cargo-buildpass' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa
+        with:
+          rust-version: "1.101.0"
+          command: check
+          arguments: --locked --all-features
+  publish:
+    if: github.repository == 'eddyflores100-lang/cargo-buildpass' && github.ref == 'refs/heads/main'
+    needs: [package, deny]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: preview-*
+          merge-multiple: true
+          path: dist
+      - name: Inspect expected files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 4
+          compgen -G 'dist/cargo-buildpass-0.2.1-linux-*' >/dev/null
+          compgen -G 'dist/cargo-buildpass-0.2.1-windows-*.exe' >/dev/null
+          compgen -G 'dist/cargo-buildpass-0.2.1-macos-*' >/dev/null
+          test -f dist/cargo-buildpass-0.2.1.crate
+          (cd dist && sha256sum cargo-buildpass-* > SHA256SUMS)
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: dist/*
+      - name: Verify genuine provenance and reject altered bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS)
+          verify() {
+            gh attestation verify "$1" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/preview-release.yml" --signer-digest "$GITHUB_SHA" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners --format json
+          }
+          for file in dist/*; do verify "$file" >/dev/null; done
+          cp dist/cargo-buildpass-0.2.1.crate "$RUNNER_TEMP/tampered.crate"
+          printf x >> "$RUNNER_TEMP/tampered.crate"
+          if verify "$RUNNER_TEMP/tampered.crate"; then
+            echo 'Altered artifact unexpectedly accepted' >&2
+            exit 1
+          fi
+      - name: Publish a new non-overwriting preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.2.1 --repo "$GITHUB_REPOSITORY"; then
+            echo 'Release already exists; refusing replacement' >&2
+            exit 1
+          fi
+          gh release create v0.2.1 dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Cargo BuildPass 0.2.1 preview" --notes "Source commit: $GITHUB_SHA. Three-platform installation/test matrix, dependency check and GitHub provenance. This is a preview, not a security certification or a crates.io publication. See docs/release.md for verification."
