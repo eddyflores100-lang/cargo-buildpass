@@ -1,11 +1,15 @@
 [package]
 name = "cargo-buildpass"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Review Rust dependency graph changes before building"
 license = "MIT"
 repository = "https://github.com/eddyflores100-lang/cargo-buildpass"
+readme = "README.md"
+keywords = ["cargo", "security", "supply-chain", "ci", "provenance"]
+categories = ["development-tools::cargo-plugins", "command-line-utilities"]
+include = ["src/**", "tests/**", "examples/**", "docs/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md", "deny.toml", "supply-chain/**"]
 publish = false
 
 [dependencies]

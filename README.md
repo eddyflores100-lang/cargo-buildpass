@@ -1,6 +1,6 @@
 # Cargo BuildPass
 
-**Dependency-change review before compilation** · AliceLabs LLC · 0.2.0 preview
+**Dependency-change review before compilation** · AliceLabs LLC · 0.2.1 preview
 
 Rust dependencies may include build scripts and procedural macros, which run
 code during compilation. A lockfile diff alone does not explain changes to
@@ -22,10 +22,21 @@ build system. It does not spawn Cargo or execute any analyzed dependency.
 - A collector adapter supports cargo-deny, cargo-vet and GitHub's Sigstore
   attestation verifier; it does not install them or claim that their checks ran.
 
-See [signed admission](docs/admission.md) for the workflow and trust model.
+See [external integration guide](docs/external-integrations.md) for actual Cargo Deny, Cargo Vet and Sigstore checks. See [signed admission](docs/admission.md) for the workflow and trust model.
 Adversarial regression results and limitations: [pentest](docs/pentest.md).
 The legacy `gate` is still available as an **unsigned inventory comparison**;
 use `admit` for authenticated review and complete tool evidence.
+
+## Install from GitHub
+
+Install directly from the public Git repository using a reviewed, full commit SHA:
+
+```sh
+cargo install --git https://github.com/eddyflores100-lang/cargo-buildpass --rev REVISION_SHA --locked
+cargo buildpass --version
+```
+
+Use the exact commit listed on the [releases page](https://github.com/eddyflores100-lang/cargo-buildpass/releases). Do not install an unreviewed branch. The preview is not yet published to crates.io. See [release verification](docs/release.md) for binary provenance.
 
 ## Install from this source
 
@@ -126,5 +137,10 @@ cargo build --release --locked
 ```
 
 [Threat model](docs/threat-model.md) · [Validation](docs/validation.md)
+
+## Contribute
+
+We welcome reproducible independent reviews, benchmarks and interoperability examples.
+See [open collaboration issues](https://github.com/eddyflores100-lang/cargo-buildpass/issues), [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).
 
 MIT licensed. Preview source, not published to crates.io. See [LICENSE](LICENSE).

@@ -7,7 +7,7 @@ use std::{
     process::ExitCode,
 };
 const MAX_INPUT: u64 = 64 * 1024 * 1024;
-const HELP:&str="Cargo BuildPass 0.2.0
+const HELP:&str="Cargo BuildPass 0.2.1
 Usage:
   cargo buildpass snapshot METADATA.json Cargo.lock PROJECT TARGET TOOLCHAIN FEATURES REVISION
   cargo buildpass inspect SNAPSHOT.json
@@ -89,7 +89,7 @@ fn run(mut args: Vec<String>) -> Result<u8, String> {
             Ok(0)
         }
         [h] if h == "--version" => {
-            println!("cargo-buildpass 0.2.0");
+            println!("cargo-buildpass {}", env!("CARGO_PKG_VERSION"));
             Ok(0)
         }
         [c, m, l, project, t, tc, f, r] if c == "snapshot" => {
