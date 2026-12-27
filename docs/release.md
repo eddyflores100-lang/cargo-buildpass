@@ -7,7 +7,7 @@ cargo install --git https://github.com/eddyflores100-lang/cargo-buildpass --rev 
 cargo buildpass --version
 ```
 
-BuildPass is not registered at crates.io at present. Version 0.2.2 is a registry-readiness candidate only: no token or registry upload is included in CI. The packaged source can be
+BuildPass 0.2.2 is [published on crates.io](https://crates.io/crates/cargo-buildpass/0.2.2). The initial publication ran once using a narrowly scoped temporary token that was revoked and removed from the repository immediately afterward. The registry package checksum matches the attested v0.2.2 preview release. The packaged source can be
 installed with `cargo install --path /path/to/extracted/source --locked`.
 
 Prebuilt preview binaries are produced by a workflow restricted to this
@@ -33,3 +33,5 @@ version, signature, repository, workflow and source revision via an independent
 trusted channel. Provenance is not a security audit or independent authorization.
 
 The v0.2.1 preview was released with five verified attestations. See [release](https://github.com/eddyflores100-lang/cargo-buildpass/releases/tag/v0.2.1) and [attestation](https://github.com/eddyflores100-lang/cargo-buildpass/attestations/87566746). Its provenance does not cover a later source revision.
+
+For the published version, `cargo install cargo-buildpass --version 0.2.2 --locked` was verified in a clean installation root. The immutable registry archive SHA-256 is `2037400a470ef53f5030e2a6f5a1a572c61abe9d603ad02874253e89db00e077` and its provenance refers to source commit `fa7ce87186ef832c7b1ad95eebe1cee2471641d3`. The peer-audit coverage experiment remains incomplete; this is not an independent security certification.
