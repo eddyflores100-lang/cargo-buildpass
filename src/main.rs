@@ -7,8 +7,7 @@ use std::{
     process::ExitCode,
 };
 const MAX_INPUT: u64 = 64 * 1024 * 1024;
-const HELP:&str="Cargo BuildPass 0.2.1
-Usage:
+const HELP: &str = concat!("Cargo BuildPass ", env!("CARGO_PKG_VERSION"), "\nUsage:
   cargo buildpass snapshot METADATA.json Cargo.lock PROJECT TARGET TOOLCHAIN FEATURES REVISION
   cargo buildpass inspect SNAPSHOT.json
   cargo buildpass diff BASE.json CANDIDATE.json
@@ -24,7 +23,7 @@ Usage:
   cargo buildpass sign-claim CLAIM.json PRIVATE-SEED.hex
   cargo buildpass admit POLICY.json INPUT.json ARTIFACT-DIRECTORY UNIX-TIME [markdown]
 Outputs JSON to stdout. Exit 0: command succeeded; 2: review required/mismatched scope; 1: invalid input.
-Inventory and externally recorded evidence are NOT proof of safety.";
+Inventory and externally recorded evidence are NOT proof of safety.");
 fn read(path: &str) -> Result<Vec<u8>, String> {
     let m = std::fs::metadata(path).map_err(|e| e.to_string())?;
     if m.len() > MAX_INPUT {
