@@ -1,0 +1,92 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/cargo-buildpass/850000c1b8141fa8/out/cargo_buildpass-850000c1b8141fa8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/cargo-buildpass/3cc90ccf15715364/out/cargo_buildpass-3cc90ccf15715364)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (target/debug/build/cargo-buildpass/fd2c61022412f116/out/admission-fd2c61022412f116)
+
+running 26 tests
+test duplicate_public_key ... ok
+test duplicate_matrix ... ok
+test bad_sig ... ok
+test expired ... ok
+test future_claim ... ok
+test lock_mismatch ... ok
+test real_source_fingerprint ... ok
+test rejects_duplicate_path ... ok
+test rejects_symlink ... ok
+test rejects_traversal ... ok
+test policy_changed ... ok
+test revoked ... ok
+test role_separation ... ok
+test source_only_change_needs_review ... ok
+test source_changed_after_signing ... ok
+test missing_tool_blocks ... ok
+test unexpected_tool_version ... ok
+test failed_tool_blocks ... ok
+test accepts_exact_signed_matrix ... ok
+test missing_target_blocks ... ok
+test duplicate_tool ... ok
+test tamper_claim ... ok
+test not_run_blocks ... ok
+test cli_signed_admission ... ok
+test tampered_artifact ... ok
+test wrong_key ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/integration.rs (target/debug/build/cargo-buildpass/921f6531dfebeabe/out/integration-921f6531dfebeabe)
+
+running 35 tests
+test captures_graph ... ok
+test cli_evidence_invalid_status ... ok
+test dangling_edge ... ok
+test cli_diff_json ... ok
+test duplicate_id ... ok
+test duplicate_node ... ok
+test cli_gate_unchanged ... ok
+test cli_bad_inputs ... ok
+test cli_gate_blocks_changes ... ok
+test edge_target_change ... ok
+test cli_snapshot_inspect ... ok
+test empty_lock ... ok
+test foreign_path ... ok
+test incomplete_resolution ... ok
+test cli_evidence_roundtrip ... ok
+test malformed ... ok
+test missing_node ... ok
+test feature_change ... ok
+test empty_reviewer ... ok
+test lock_change ... ok
+test macro_added ... ok
+test cli_evidence_wrong_scope ... ok
+test cli_evidence_tamper ... ok
+test matching_approval ... ok
+test msrv_change ... ok
+test project_mismatch ... ok
+test scope_change ... ok
+test tamper_detected ... ok
+test script_added ... ok
+test version_mismatch ... ok
+test unchanged ... ok
+test source_change ... ok
+test target_path_normalization ... ok
+test wrong_approval ... ok
+test version_change ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests cargo_buildpass
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

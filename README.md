@@ -1,6 +1,6 @@
 # Cargo BuildPass
 
-**Dependency-change review before compilation** · AliceLabs LLC · 0.1.0 preview
+**Dependency-change review before compilation** · AliceLabs LLC · 0.2.0 preview
 
 Rust dependencies may include build scripts and procedural macros, which run
 code during compilation. A lockfile diff alone does not explain changes to
@@ -8,9 +8,24 @@ resolved features, dependency edges, sources or executable compilation targets.
 BuildPass creates a machine-readable inventory, compares two snapshots, and
 binds review records and external tool outputs to exact snapshot digests.
 
-It is an offline CLI and library, not a sandbox, malware scanner, signature
+It is an offline CLI and library, not a sandbox, malware scanner, identity
 authority or replacement for cargo-deny, cargo-vet, Buildclamp, or a trusted
 build system. It does not spawn Cargo or execute any analyzed dependency.
+
+## New in 0.2.0: signed admission
+
+- Hash an explicit tracked-source manifest and compare source-only changes.
+- Pin reviewer and attestor Ed25519 keys in a separately controlled policy;
+  verify exact request, policy, validity window, role and revocation.
+- Require a complete target/toolchain/feature matrix and signed tool outcomes.
+- Check artifact bytes and emit JSON or Markdown with missing evidence.
+- A collector adapter supports cargo-deny, cargo-vet and GitHub's Sigstore
+  attestation verifier; it does not install them or claim that their checks ran.
+
+See [signed admission](docs/admission.md) for the workflow and trust model.
+Adversarial regression results and limitations: [pentest](docs/pentest.md).
+The legacy `gate` is still available as an **unsigned inventory comparison**;
+use `admit` for authenticated review and complete tool evidence.
 
 ## Install from this source
 
@@ -97,8 +112,8 @@ than inventing an attestation format that claims execution.
 
 The binary can run in GitHub Actions, GitLab CI, Forgejo/Codeberg, or locally
 without API credentials. See [CI trust boundary](docs/ci.md) for an example
-portable gate and deployment constraints. No CI has been run on external
-forges yet. BuildPass itself uses a small Rust dependency set; inspect its
+portable gate and deployment constraints. An external GitHub Actions three-OS matrix is configured; consult its
+actual run status rather than treating configuration as a passing test. BuildPass itself uses a small Rust dependency set; inspect its
 own lockfile before building.
 
 ## Test

@@ -1,0 +1,6 @@
+{
+  "tool": "cargo-vet",
+  "status": "not_run",
+  "execution": null,
+  "reason": "subcommand unavailable in local environment"
+}

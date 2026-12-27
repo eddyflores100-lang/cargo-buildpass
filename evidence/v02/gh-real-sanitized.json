@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "tool": "gh-attestation",
+  "version": "gh version 2.108.0 (2026-12-16)\nhttps://github.com/cli/cli/releases/tag/v2.108.0",
+  "version_result": {
+    "exit_code": 0,
+    "output": "gh version 2.108.0 (2026-12-16)\nhttps://github.com/cli/cli/releases/tag/v2.108.0\n"
+  },
+  "status": "failed",
+  "execution": {
+    "exit_code": 4,
+    "output": "To get started with GitHub CLI, please run:  gh auth login\nAlternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.\n"
+  },
+  "export": "workspace path redacted; raw original log SHA-256: 54c8151234798269f81beb0f1b3241f24efb4bbc4f899ece8c5c892819622fae"
+}

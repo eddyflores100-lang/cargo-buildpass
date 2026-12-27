@@ -161,7 +161,7 @@ pub fn capture(metadata: &[u8], lock: &[u8], scope: Scope, revision: String) -> 
     if lock.is_empty() {
         return Err("empty lockfile".into());
     }
-    let m: Metadata = serde_json::from_slice(metadata).map_err(|e| format!("metadata: {e}"))?;
+    let m: Metadata = crate::strict_json::parse(metadata).map_err(|e| format!("metadata: {e}"))?;
     if m.version != 1 {
         return Err("unsupported Cargo metadata version".into());
     }
@@ -402,3 +402,6 @@ pub fn gate(report: &Report, approval: Option<&Approval>) -> Result<&'static str
     nonempty(&a.rationale, "rationale")?;
     Ok("review_record_matches")
 }
+
+pub mod admission;
+pub mod strict_json;

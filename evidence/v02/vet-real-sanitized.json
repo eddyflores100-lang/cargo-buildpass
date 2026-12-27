@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "tool": "cargo-vet",
+  "version": "cargo-vet 0.10.5",
+  "version_result": {
+    "exit_code": 0,
+    "output": "cargo-vet 0.10.5\n"
+  },
+  "status": "failed",
+  "execution": {
+    "exit_code": 255,
+    "output": "ERROR   × You must run 'cargo vet init' (store not found at /workspace/scratch/\n  │ ccfd1f8fe96e/cargo-buildpass/supply-chain)\n\n"
+  },
+  "export": "workspace path redacted; raw original log SHA-256: 316a516de2407b7a65a4b3917fa6ca807102cd54e40b81b20312c45b5baab902"
+}
