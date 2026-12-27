@@ -1,0 +1,48 @@
+{
+  "custom_build_targets": [
+    [
+      "generic-array",
+      "0.14.7"
+    ],
+    [
+      "proc-macro2",
+      "1.0.112"
+    ],
+    [
+      "quote",
+      "1.0.47"
+    ],
+    [
+      "serde",
+      "1.0.230"
+    ],
+    [
+      "serde_core",
+      "1.0.230"
+    ],
+    [
+      "serde_json",
+      "1.0.157"
+    ],
+    [
+      "zmij",
+      "1.0.23"
+    ]
+  ],
+  "packages": 22,
+  "proc_macro_targets": [
+    [
+      "serde_derive",
+      "1.0.230"
+    ]
+  ],
+  "scope": {
+    "feature_selection": "default",
+    "project": "cargo-buildpass",
+    "target": "x86_64-unknown-linux-gnu",
+    "toolchain": "rustc 1.101.0 (4fe83d837 2026-12-22)"
+  },
+  "snapshot_sha256": "aef4e68d9d74eaa5adaa0140e1de11ccf72ad129da74fce94b12d7301ff369c6",
+  "status": "inventory_only",
+  "workspace_members": 1
+}

@@ -1,0 +1,31 @@
+{
+  "reason": "review required; no matching approval supplied",
+  "report": {
+    "baseline": "aef4e68d9d74eaa5adaa0140e1de11ccf72ad129da74fce94b12d7301ff369c6",
+    "candidate": "6c918df0d651fab359704d844a25d8a1412a9cf4bfd975bc0467d8c25f109bd7",
+    "caveat": "Inventory only. No dependency code was executed or audited. Metadata, lockfile, scope and revision correspondence must be established by the trusted collector.",
+    "changes": [
+      {
+        "executable_target": true,
+        "fields": [
+          "features"
+        ],
+        "kind": "changed",
+        "package": "[\"serde\",\"1.0.230\",\"registry+https://github.com/rust-lang/crates.io-index\"]"
+      },
+      {
+        "executable_target": true,
+        "fields": [
+          "features"
+        ],
+        "kind": "changed",
+        "package": "[\"serde_core\",\"1.0.230\",\"registry+https://github.com/rust-lang/crates.io-index\"]"
+      }
+    ],
+    "lock_changed": false,
+    "schema": 1,
+    "scope_matches": true,
+    "status": "review_required"
+  },
+  "status": "blocked"
+}
