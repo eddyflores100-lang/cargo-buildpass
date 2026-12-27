@@ -77,6 +77,7 @@ locked check again. A Mozilla import candidate was considered at
 [b95be0fe1e184f0f23e4b54d6282c2d63ab2c7e3](https://github.com/mozilla/supply-chain/tree/b95be0fe1e184f0f23e4b54d6282c2d63ab2c7e3).
 This environment rejected the HTTPS certificate chain (UnknownIssuer);
 no import was accepted and no peer audits are claimed. Do not bypass TLS.
+A subsequent [peer coverage experiment](peer-audit-coverage.md) retrieved pinned feeds with verified HTTPS and found candidate coverage for eight package versions, without changing the approved store.
 Publish missing audit tasks for independent reviewers and retain failure
 status until the locked vet check actually succeeds.
 
@@ -132,7 +133,7 @@ claims are not proof of security or organizational authorization.
 No GitHub attestation for the locally built binary was verified: the actual
 gh 2.108.0 invocation exited 4 because authentication was unavailable.
 Only a successful verification against a genuine attested artifact is
-evidence. Review output before distribution: raw tool logs can contain
+evidence. Subsequently, the [v0.2.1 release](https://github.com/eddyflores100-lang/cargo-buildpass/releases/tag/v0.2.1) and its [GitHub attestation](https://github.com/eddyflores100-lang/cargo-buildpass/attestations/87566746) were verified against the exact release workflow and commit; a modified crate was rejected. These statements apply to that release, not to arbitrary local or future builds. Review output before distribution: raw tool logs can contain
 workspace paths and other private information.
 
 ## Validation

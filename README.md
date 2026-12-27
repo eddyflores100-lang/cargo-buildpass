@@ -1,6 +1,6 @@
 # Cargo BuildPass
 
-**Dependency-change review before compilation** · AliceLabs LLC · 0.2.1 preview
+**Dependency-change review before compilation** · AliceLabs LLC · 0.2.2 registry candidate
 
 Rust dependencies may include build scripts and procedural macros, which run
 code during compilation. A lockfile diff alone does not explain changes to
