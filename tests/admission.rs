@@ -339,3 +339,28 @@ fn cli_signed_admission() {
             .contains("policy_evidence_satisfied")
     );
 }
+#[test]
+fn weak_key_rejected_by_policy() {
+    let (mut p, _, _) = setup();
+    let mut identity = [0u8; 32];
+    identity[0] = 1;
+    p.keys.get_mut("review").unwrap().public_key = hex::encode(identity);
+    assert!(p.fingerprint().is_err());
+}
+#[test]
+fn invalid_signature_preflight_rejects_before_reads() {
+    let (p, mut i, _) = approved();
+    i.evidence[0].record.signature = "00".repeat(64);
+    assert!(evidence_paths(&i, &p, NOW).is_err());
+}
+#[test]
+fn signed_evidence_path_traversal_refused() {
+    let (p, mut i, _) = approved();
+    i.evidence[0].artifact_path = "../outside".into();
+    assert!(evidence_paths(&i, &p, NOW).is_err());
+}
+#[test]
+fn valid_preflight_returns_relative_path() {
+    let (p, i, _) = approved();
+    assert_eq!(evidence_paths(&i, &p, NOW).unwrap(), vec!["deny.log"]);
+}

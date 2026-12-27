@@ -32,14 +32,30 @@ fn ensure_hash(s: &str) -> Result<()> {
     }
 }
 fn valid_path(s: &str) -> bool {
-    !s.is_empty()
-        && !s.contains(['\\', ':', '\0'])
-        && s.split('/')
-            .all(|x| !x.is_empty() && x != "." && x != ".." && x != ".git" && x != "target")
-        && Path::new(s)
-            .components()
-            .all(|c| matches!(c, Component::Normal(_)))
-        && !s.chars().any(char::is_control)
+    if s.is_empty()
+        || s.len() > 4096
+        || !s.is_ascii()
+        || s.chars().any(char::is_control)
+        || s.contains(['\\', ':', '<', '>', '"', '|', '?', '*'])
+    {
+        return false;
+    }
+    s.split('/').all(|part| {
+        if part.is_empty() || part.len() > 255 || part.ends_with(['.', ' ']) {
+            return false;
+        }
+        let x = part.to_ascii_lowercase();
+        if x == "." || x == ".." || x == ".git" || x == "target" {
+            return false;
+        }
+        let stem = x.split('.').next().unwrap_or_default().trim_end();
+        !matches!(stem, "con" | "prn" | "aux" | "nul" | "conin$" | "conout$")
+            && !(stem.len() == 4
+                && (stem.starts_with("com") || stem.starts_with("lpt"))
+                && stem.as_bytes()[3].is_ascii_digit())
+    }) && Path::new(s)
+        .components()
+        .all(|c| matches!(c, Component::Normal(_)))
 }
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -59,9 +75,17 @@ impl SourceRecord {
             ensure_hash(h)?;
         }
         // Reject collisions on case-insensitive filesystems.
-        let folded: BTreeSet<_> = self.files.keys().map(|s| s.to_lowercase()).collect();
+        let folded: BTreeSet<_> = self.files.keys().map(|s| s.to_ascii_lowercase()).collect();
         if folded.len() != self.files.len() {
             return Err("case-colliding source paths".into());
+        }
+        // A manifest cannot name both a file and a descendant of that file.
+        for path in &folded {
+            for (idx, _) in path.match_indices('/') {
+                if folded.contains(&path[..idx]) {
+                    return Err("file/directory source conflict".into());
+                }
+            }
         }
         hash(self)
     }
@@ -181,7 +205,10 @@ impl Policy {
         for (id, k) in &self.keys {
             nonempty(id, "key id")?;
             let pk = hex_array::<32>(&k.public_key)?;
-            VerifyingKey::from_bytes(&pk).map_err(|_| "invalid public key")?;
+            let key = VerifyingKey::from_bytes(&pk).map_err(|_| "invalid public key")?;
+            if key.is_weak() {
+                return Err("weak public key refused".into());
+            }
             if !known_public_keys.insert(pk)
                 || !["reviewer", "attestor"].contains(&k.role.as_str())
                 || k.valid_until <= k.valid_from
@@ -246,8 +273,18 @@ pub fn sign(c: Claim, seed: &[u8; 32]) -> Result<SignedClaim> {
     })
 }
 pub fn verify_claim(s: &SignedClaim, p: &Policy, request_hash: &str, now: u64) -> Result<()> {
+    let policy_hash = p.fingerprint()?;
+    verify_claim_with_hash(s, p, &policy_hash, request_hash, now)
+}
+fn verify_claim_with_hash(
+    s: &SignedClaim,
+    p: &Policy,
+    policy_hash: &str,
+    request_hash: &str,
+    now: u64,
+) -> Result<()> {
     let c = &s.claim;
-    if c.schema != V || c.policy_sha256 != p.fingerprint()? || c.request_sha256 != request_hash {
+    if c.schema != V || c.policy_sha256 != policy_hash || c.request_sha256 != request_hash {
         return Err("wrong policy or request scope".into());
     }
     if c.issued_at > now
@@ -259,6 +296,9 @@ pub fn verify_claim(s: &SignedClaim, p: &Policy, request_hash: &str, now: u64) -
         return Err("expired, future or overlong claim".into());
     }
     nonempty(&c.rationale, "rationale")?;
+    if c.rationale.len() > 4096 {
+        return Err("rationale too long".into());
+    }
     let k = p.keys.get(&c.key_id).ok_or("unknown signing key")?;
     if k.revoked
         || c.issued_at < k.valid_from
@@ -369,6 +409,31 @@ pub struct Decision {
     pub verified_approval: bool,
     pub caveat: String,
 }
+/// Preflight signatures and scopes before the CLI opens any evidence files.
+pub fn evidence_paths(input: &AdmissionInput, policy: &Policy, now: u64) -> Result<Vec<String>> {
+    let request_hash = input.request.fingerprint()?;
+    let policy_hash = policy.fingerprint()?;
+    if input.request.project != policy.project
+        || input.approvals.len() > 64
+        || input.evidence.len() > policy.required_targets.len() * policy.required_tools.len()
+    {
+        return Err("project or evidence count mismatch".into());
+    }
+    let mut slots = BTreeSet::new();
+    let mut paths = BTreeSet::new();
+    for e in &input.evidence {
+        verify_claim_with_hash(&e.record, policy, &policy_hash, &request_hash, now)?;
+        let c = &e.record.claim;
+        if c.kind != "tool" || !valid_path(&e.artifact_path) {
+            return Err("invalid evidence kind or path".into());
+        }
+        if !slots.insert((c.target.clone(), c.tool.clone())) {
+            return Err("duplicate tool evidence".into());
+        }
+        paths.insert(e.artifact_path.clone());
+    }
+    Ok(paths.into_iter().collect())
+}
 pub fn decide(
     input: &AdmissionInput,
     policy: &Policy,
@@ -376,7 +441,7 @@ pub fn decide(
     artifacts: &BTreeMap<String, String>,
 ) -> Result<Decision> {
     let request_hash = input.request.fingerprint()?;
-    policy.fingerprint()?;
+    let policy_hash = policy.fingerprint()?;
     if input.request.project != policy.project {
         return Err("project mismatch".into());
     }
@@ -415,7 +480,7 @@ pub fn decide(
     let mut approved = false;
     let mut reviewers = BTreeSet::new();
     for a in &input.approvals {
-        verify_claim(a, policy, &request_hash, now)?;
+        verify_claim_with_hash(a, policy, &policy_hash, &request_hash, now)?;
         if a.claim.kind != "approval" || !reviewers.insert(a.claim.key_id.clone()) {
             return Err("unexpected or duplicate review".into());
         }
@@ -429,7 +494,7 @@ pub fn decide(
     let mut passed = BTreeSet::new();
     let mut seen = BTreeSet::new();
     for e in &input.evidence {
-        verify_claim(&e.record, policy, &request_hash, now)?;
+        verify_claim_with_hash(&e.record, policy, &policy_hash, &request_hash, now)?;
         let c = &e.record.claim;
         if c.kind != "tool" {
             return Err("unexpected evidence kind".into());

@@ -14,8 +14,9 @@ not distribute revocation lists or synchronize clocks.
 
 In a trusted, immutable checkout, export the complete tracked file list with
 Git (including manifests and root lockfile); exclude neither relevant build
-configuration nor source files. Git submodules, symlinks, non-UTF8 paths, case
-collisions and paths outside the root are not supported. File modes and
+configuration nor source files. Git submodules, symlinks, non-ASCII paths (portable ASCII subset), case
+collisions, reserved names, file/directory conflicts and paths outside the root
+are not supported. File modes and
 untracked files are not hashed. Collect them separately if they are inputs.
 For a Git checkout, compare the source list against the expected tree and
 reject a dirty workspace. The explicit list avoids accidentally traversing
@@ -25,12 +26,14 @@ a user's private files; do not use a PR-controlled arbitrary list.
 git ls-files -z | python3 -c 'import sys,json; print(json.dumps([p.decode("utf-8") for p in sys.stdin.buffer.read().split(b"\0") if p]))' > /tmp/tracked.json
 cargo buildpass source . /tmp/tracked.json > /tmp/source.json
 cargo buildpass source-id /tmp/source.json
+cargo buildpass verify-source . /tmp/source.json
 ```
 
 Do this independently for base and candidate. The source record is a path to
 SHA-256 mapping. It does not reveal file contents. It is limited to 20,000
 files, 64 MiB each and 512 MiB total. Its path rules are deliberately strict.
 Use immutable, isolated checkouts; it is not a race-resistant file sandbox.
+The verify-source command independently rehashes the listed files; it does not prove the list is exhaustive.
 The v2 request also requires root Cargo.toml/Cargo.lock, checks the lock hash
 against every corresponding snapshot, and requires identical project and
 scope at base/head. Metadata-to-source correspondence must still be checked

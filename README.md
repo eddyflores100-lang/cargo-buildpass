@@ -23,6 +23,7 @@ build system. It does not spawn Cargo or execute any analyzed dependency.
   attestation verifier; it does not install them or claim that their checks ran.
 
 See [signed admission](docs/admission.md) for the workflow and trust model.
+Adversarial regression results and limitations: [pentest](docs/pentest.md).
 The legacy `gate` is still available as an **unsigned inventory comparison**;
 use `admit` for authenticated review and complete tool evidence.
 

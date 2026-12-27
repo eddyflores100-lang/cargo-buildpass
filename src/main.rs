@@ -17,6 +17,7 @@ Usage:
   cargo buildpass verify-evidence SNAPSHOT.json EVIDENCE.json ARTIFACT
   cargo buildpass source ROOT TRACKED-PATHS.json
   cargo buildpass source-id SOURCE.json
+  cargo buildpass verify-source ROOT SOURCE.json
   cargo buildpass policy-id POLICY.json
   cargo buildpass request-id REQUEST.json
   cargo buildpass public-key PRIVATE-SEED.hex
@@ -25,10 +26,11 @@ Usage:
 Outputs JSON to stdout. Exit 0: command succeeded; 2: review required/mismatched scope; 1: invalid input.
 Inventory and externally recorded evidence are NOT proof of safety.";
 fn read(path: &str) -> Result<Vec<u8>, String> {
-    if !std::fs::metadata(path)
-        .map_err(|e| e.to_string())?
-        .is_file()
-    {
+    let m = std::fs::metadata(path).map_err(|e| e.to_string())?;
+    if m.len() > MAX_INPUT {
+        return Err("input exceeds 64 MiB".into());
+    }
+    if !m.is_file() {
         return Err("regular input file required".into());
     }
     let f = File::open(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
@@ -45,7 +47,7 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
     Ok(b)
 }
 fn json<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, String> {
-    serde_json::from_slice(&read(path)?).map_err(|e| format!("{path}: {e}"))
+    cargo_buildpass::strict_json::parse(&read(path)?).map_err(|e| format!("{path}: {e}"))
 }
 fn output<T: serde::Serialize>(value: &T) -> Result<(), String> {
     let mut out = std::io::stdout().lock();
@@ -171,6 +173,19 @@ fn run(mut args: Vec<String>) -> Result<u8, String> {
             output(&r)?;
             Ok(0)
         }
+        [c, root, p] if c == "verify-source" => {
+            let expected: cargo_buildpass::admission::SourceRecord = json(p)?;
+            let paths = expected.files.keys().cloned().collect::<Vec<_>>();
+            expected.fingerprint()?;
+            let actual = cargo_buildpass::admission::record_source(Path::new(root), &paths)?;
+            if actual != expected {
+                return Err("source bytes do not match record".into());
+            }
+            output(
+                &serde_json::json!({"status":"listed_source_bytes_match","sha256":actual.fingerprint()?,"warning":"does not establish completeness or revision authenticity"}),
+            )?;
+            Ok(0)
+        }
         [c, p] if c == "source-id" => {
             let r: cargo_buildpass::admission::SourceRecord = json(p)?;
             output(&r.fingerprint()?)?;
@@ -208,13 +223,7 @@ fn run(mut args: Vec<String>) -> Result<u8, String> {
             let now = now
                 .parse::<u64>()
                 .map_err(|_| "invalid trusted Unix time")?;
-            let paths: Vec<String> = input
-                .evidence
-                .iter()
-                .map(|e| e.artifact_path.clone())
-                .collect::<std::collections::BTreeSet<_>>()
-                .into_iter()
-                .collect();
+            let paths = cargo_buildpass::admission::evidence_paths(&input, &policy, now)?;
             let artifacts = if paths.is_empty() {
                 std::collections::BTreeMap::new()
             } else {
@@ -253,21 +262,24 @@ fn run(mut args: Vec<String>) -> Result<u8, String> {
         _ => Err("invalid arguments; use --help".into()),
     }
 }
-fn read_seed(path: &str) -> Result<[u8; 32], String> {
+fn read_seed(path: &str) -> Result<zeroize::Zeroizing<[u8; 32]>, String> {
+    let m = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?;
+    if !m.is_file() || m.len() > 256 {
+        return Err("private seed must be a small regular file".into());
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let m = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?;
-        if !m.is_file() || m.permissions().mode() & 0o077 != 0 {
-            return Err("private seed must be a regular owner-only file".into());
+        if m.permissions().mode() & 0o077 != 0 {
+            return Err("private seed must be owner-only".into());
         }
     }
-    let raw = read(path)?;
+    let raw = zeroize::Zeroizing::new(read(path)?);
     let text = std::str::from_utf8(&raw).map_err(|_| "seed must be hex")?;
-    hex::decode(text.trim())
-        .map_err(|_| "seed must be hex".to_owned())?
-        .try_into()
-        .map_err(|_| "seed must be 32 bytes".into())
+    let decoded =
+        zeroize::Zeroizing::new(hex::decode(text.trim()).map_err(|_| "seed must be hex")?);
+    let seed = <[u8; 32]>::try_from(decoded.as_slice()).map_err(|_| "seed must be 32 bytes")?;
+    Ok(zeroize::Zeroizing::new(seed))
 }
 fn main() -> ExitCode {
     match run(env::args().skip(1).collect()) {

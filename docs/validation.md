@@ -61,3 +61,14 @@ redaction means the exported log bytes differ from the raw artifact;
 the raw artifact digest is retained explicitly for reference, not as
 an attestation of the exported file. GitHub CI must validate the new
 commit again on all three OSes.
+
+### Adversarial recheck
+
+87 local tests passed in three rounds (261 passing executions).
+The independent mutation corpus ran three times: 3,972 malformed
+or cryptographic mutations rejected, with an OpenSSL signature
+interoperability check in each run. The five originally reproduced
+acceptances are now rejected. Source-manifest scale limit and timings
+are in evidence/pentest/scale.json. Formatting, Clippy, release build
+and the real cargo-deny audit were successful. Windows skips two
+Unix-only regression cases; remote CI will verify platform status.

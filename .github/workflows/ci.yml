@@ -21,3 +21,6 @@ jobs:
       - run: cargo +1.101.0 test --locked
       - run: cargo +1.101.0 clippy --locked --all-targets -- -D warnings
       - run: cargo +1.101.0 build --release --locked
+      - name: Local adversarial corpus (Linux)
+        if: runner.os == 'Linux'
+        run: python3 examples/pentest-local.py target/release/cargo-buildpass
