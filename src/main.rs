@@ -7,7 +7,7 @@ use std::{
     process::ExitCode,
 };
 const MAX_INPUT: u64 = 64 * 1024 * 1024;
-const HELP:&str="Cargo BuildPass 0.1.0
+const HELP:&str="Cargo BuildPass 0.2.0
 Usage:
   cargo buildpass snapshot METADATA.json Cargo.lock PROJECT TARGET TOOLCHAIN FEATURES REVISION
   cargo buildpass inspect SNAPSHOT.json
@@ -15,9 +15,22 @@ Usage:
   cargo buildpass gate BASE.json CANDIDATE.json [APPROVAL.json]
   cargo buildpass evidence SNAPSHOT.json TOOL VERSION STATUS ARTIFACT
   cargo buildpass verify-evidence SNAPSHOT.json EVIDENCE.json ARTIFACT
+  cargo buildpass source ROOT TRACKED-PATHS.json
+  cargo buildpass source-id SOURCE.json
+  cargo buildpass policy-id POLICY.json
+  cargo buildpass request-id REQUEST.json
+  cargo buildpass public-key PRIVATE-SEED.hex
+  cargo buildpass sign-claim CLAIM.json PRIVATE-SEED.hex
+  cargo buildpass admit POLICY.json INPUT.json ARTIFACT-DIRECTORY UNIX-TIME [markdown]
 Outputs JSON to stdout. Exit 0: command succeeded; 2: review required/mismatched scope; 1: invalid input.
 Inventory and externally recorded evidence are NOT proof of safety.";
 fn read(path: &str) -> Result<Vec<u8>, String> {
+    if !std::fs::metadata(path)
+        .map_err(|e| e.to_string())?
+        .is_file()
+    {
+        return Err("regular input file required".into());
+    }
     let f = File::open(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
     if !f.metadata().map_err(|e| e.to_string())?.is_file() {
         return Err("regular input file required".into());
@@ -74,7 +87,7 @@ fn run(mut args: Vec<String>) -> Result<u8, String> {
             Ok(0)
         }
         [h] if h == "--version" => {
-            println!("cargo-buildpass 0.1.0");
+            println!("cargo-buildpass 0.2.0");
             Ok(0)
         }
         [c, m, l, project, t, tc, f, r] if c == "snapshot" => {
@@ -150,8 +163,111 @@ fn run(mut args: Vec<String>) -> Result<u8, String> {
             )?;
             Ok(0)
         }
+        [c, root, paths] if c == "source" => {
+            let r = cargo_buildpass::admission::record_source(
+                Path::new(root),
+                &json::<Vec<String>>(paths)?,
+            )?;
+            output(&r)?;
+            Ok(0)
+        }
+        [c, p] if c == "source-id" => {
+            let r: cargo_buildpass::admission::SourceRecord = json(p)?;
+            output(&r.fingerprint()?)?;
+            Ok(0)
+        }
+        [c, p] if c == "policy-id" => {
+            let r: cargo_buildpass::admission::Policy = json(p)?;
+            output(&r.fingerprint()?)?;
+            Ok(0)
+        }
+        [c, p] if c == "request-id" => {
+            let r: cargo_buildpass::admission::Request = json(p)?;
+            output(&r.fingerprint()?)?;
+            Ok(0)
+        }
+        [c, p] if c == "public-key" => {
+            let seed = read_seed(p)?;
+            output(&hex::encode(
+                ed25519_dalek::SigningKey::from_bytes(&seed)
+                    .verifying_key()
+                    .to_bytes(),
+            ))?;
+            Ok(0)
+        }
+        [c, claim, p] if c == "sign-claim" => {
+            let seed = read_seed(p)?;
+            output(&cargo_buildpass::admission::sign(json(claim)?, &seed)?)?;
+            Ok(0)
+        }
+        [c, p, i, dir, now, ..]
+            if c == "admit" && (args.len() == 5 || (args.len() == 6 && args[5] == "markdown")) =>
+        {
+            let policy: cargo_buildpass::admission::Policy = json(p)?;
+            let input: cargo_buildpass::admission::AdmissionInput = json(i)?;
+            let now = now
+                .parse::<u64>()
+                .map_err(|_| "invalid trusted Unix time")?;
+            let paths: Vec<String> = input
+                .evidence
+                .iter()
+                .map(|e| e.artifact_path.clone())
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .collect();
+            let artifacts = if paths.is_empty() {
+                std::collections::BTreeMap::new()
+            } else {
+                cargo_buildpass::admission::record_source(Path::new(dir), &paths)?.files
+            };
+            let d = cargo_buildpass::admission::decide(&input, &policy, now, &artifacts)?;
+            let blocked = d.status == "blocked";
+            if args.len() == 6 {
+                println!(
+                    "# Cargo BuildPass admission\n\n**Status:** {}\n\n- Source changed: {}\n- Graph/lock changes: {}\n- Verified tool records: {}\n- Signed review: {}\n- Missing/failed checks: {}\n\n{}",
+                    d.status,
+                    d.source_changed,
+                    d.graph_changes,
+                    d.verified_tools,
+                    d.verified_approval,
+                    d.missing.len(),
+                    d.caveat
+                );
+                for m in &d.missing {
+                    println!(
+                        "- {}",
+                        m.chars()
+                            .map(|c| if c.is_ascii_alphanumeric() || " -_:.".contains(c) {
+                                c
+                            } else {
+                                '?'
+                            })
+                            .collect::<String>()
+                    );
+                }
+            } else {
+                output(&d)?;
+            }
+            Ok(if blocked { 2 } else { 0 })
+        }
         _ => Err("invalid arguments; use --help".into()),
     }
+}
+fn read_seed(path: &str) -> Result<[u8; 32], String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let m = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?;
+        if !m.is_file() || m.permissions().mode() & 0o077 != 0 {
+            return Err("private seed must be a regular owner-only file".into());
+        }
+    }
+    let raw = read(path)?;
+    let text = std::str::from_utf8(&raw).map_err(|_| "seed must be hex")?;
+    hex::decode(text.trim())
+        .map_err(|_| "seed must be hex".to_owned())?
+        .try_into()
+        .map_err(|_| "seed must be 32 bytes".into())
 }
 fn main() -> ExitCode {
     match run(env::args().skip(1).collect()) {

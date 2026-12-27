@@ -19,3 +19,12 @@ cargo-vet, cargo-deny, sandboxing or other controls as appropriate. Keep review
 authority outside the PR. Do not pass confidential metadata, project names or
 report output to unapproved services. JSON is treated as data; input files are
 bounded to 64 MiB and must be regular files. CLI errors are escaped.
+
+## Schema 2 addition
+
+Authenticated admission verifies signed reviewer/attestor claims, applies
+trusted policy validity and revocation, checks candidate and baseline source
+manifest digests, and requires an explicit target/tool evidence matrix. It
+does not authenticate the collector or build host, prove matrix provenance,
+provide a secure key store, inspect actual dependency code, or implement
+an OS sandbox. Deliberately keep the old unsigned gate distinct from admit.

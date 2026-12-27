@@ -402,3 +402,5 @@ pub fn gate(report: &Report, approval: Option<&Approval>) -> Result<&'static str
     nonempty(&a.rationale, "rationale")?;
     Ok("review_record_matches")
 }
+
+pub mod admission;

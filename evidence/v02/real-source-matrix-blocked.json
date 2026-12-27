@@ -1,0 +1,22 @@
+{
+  "status": "blocked",
+  "request_sha256": "c208ff10ea26951783f107a3a6a4b2cedcf51c36c1973930406a546120462ea4",
+  "source_changed": true,
+  "graph_changes": 0,
+  "missing": [
+    "matrix:{\"target\":\"aarch64-apple-darwin\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "matrix:{\"target\":\"x86_64-pc-windows-msvc\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:cargo-deny:{\"target\":\"aarch64-apple-darwin\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:cargo-vet:{\"target\":\"aarch64-apple-darwin\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:gh-attestation:{\"target\":\"aarch64-apple-darwin\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:cargo-deny:{\"target\":\"x86_64-pc-windows-msvc\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:cargo-vet:{\"target\":\"x86_64-pc-windows-msvc\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:gh-attestation:{\"target\":\"x86_64-pc-windows-msvc\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:cargo-deny:{\"target\":\"x86_64-unknown-linux-gnu\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:cargo-vet:{\"target\":\"x86_64-unknown-linux-gnu\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}",
+    "tool:gh-attestation:{\"target\":\"x86_64-unknown-linux-gnu\",\"toolchain\":\"rustc 1.101.0 (4fe83d837 2026-12-22)\",\"feature_selection\":\"default\"}"
+  ],
+  "verified_tools": 0,
+  "verified_approval": true,
+  "caveat": "Authorized signed claims and matching bytes; not proof of actual tool execution, safety, or complete source collection. Trust policy, clock, collector and attestors must be independently controlled."
+}

@@ -22,3 +22,18 @@ Cargo offline with checked-in lockfile; dependencies cached.
 The evidence directory includes the actual JSON outputs and test logs.
 Local workspace paths in logs are replaced with [workspace] for portability.
 No tests on Windows or macOS and no external CI execution yet.
+
+## 0.2.0 — 2026-12-27
+
+- 61 Linux tests (35 original + 26 admission cases) pass three runs:
+  183 passing test executions. Formatting, Clippy and release build pass.
+- Real, locally generated Cargo metadata for two test-only checkouts: edit
+  only a source comment, unchanged lock and graph. The source hash changed,
+  the disposable review signature verified, and admission exited 2 because
+  Windows/macOS and all three external tools were missing. See
+  evidence/v02/real-source-matrix-blocked.json. This is not a production approval.
+- cargo-deny/cargo-vet were unavailable locally; collector returned not_run,
+  not passed. Installed gh lacked attestation subcommands. Adapter integration
+  is documented, real external scans/attestation verification remain unrun.
+- GitHub Actions is configured for Linux/Windows/macOS. Remote results must
+  be read from GitHub; platform configuration is not platform validation.

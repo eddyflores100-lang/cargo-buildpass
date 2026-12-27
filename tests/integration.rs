@@ -7,9 +7,14 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 fn fixture() -> Value {
-    json!({"version":1,"workspace_root":"/workspace/project","workspace_members":["root"],
+    let root = if cfg!(windows) {
+        "C:/workspace/project"
+    } else {
+        "/workspace/project"
+    };
+    json!({"version":1,"workspace_root":root,"workspace_members":["root"],
     "packages":[
-      {"id":"root","name":"app","version":"0.1.0","source":null,"manifest_path":"/workspace/project/Cargo.toml","rust_version":"1.85","targets":[{"kind":["lib"]}]},
+      {"id":"root","name":"app","version":"0.1.0","source":null,"manifest_path":format!("{root}/Cargo.toml"),"rust_version":"1.85","targets":[{"kind":["lib"]}]},
       {"id":"dep","name":"helper","version":"1.0.0","source":"registry+https://github.com/rust-lang/crates.io-index","manifest_path":"/cache/helper/Cargo.toml","rust_version":null,"targets":[{"kind":["lib"]}]}
     ],"resolve":{"nodes":[{"id":"root","features":[],"deps":[{"name":"helper","pkg":"dep","dep_kinds":[{"kind":null,"target":null}]}]},{"id":"dep","features":[],"deps":[]}]}})
 }
@@ -229,8 +234,13 @@ fn version_mismatch() {
 #[test]
 fn target_path_normalization() {
     let mut x = fixture();
-    x["workspace_root"] = json!("/another/project");
-    x["packages"][0]["manifest_path"] = json!("/another/project/Cargo.toml");
+    let root = if cfg!(windows) {
+        "C:/another/project"
+    } else {
+        "/another/project"
+    };
+    x["workspace_root"] = json!(root);
+    x["packages"][0]["manifest_path"] = json!(format!("{root}/Cargo.toml"));
     let r = compare(&base(), &snapshot(&x, b"lock")).unwrap();
     assert_eq!(r.status, "inventory_unchanged");
 }
