@@ -36,6 +36,17 @@ cargo install cargo-buildpass --version 0.2.2 --locked
 cargo buildpass --version
 ```
 
+## Install from npm
+
+The verified native CLI is also available as [cargo-buildpass 0.2.2 on npm](https://www.npmjs.com/package/cargo-buildpass/v/0.2.2) for Node.js 18 or later. Supported builds are Linux x64 (glibc), Windows x64 and macOS ARM64. No install-time scripts, additional downloads or JavaScript dependencies are required; the wrapper checks each native binary against the bundled SHA-256 manifest before execution.
+
+```sh
+npm install -g cargo-buildpass@0.2.2
+cargo-buildpass --version
+```
+
+For other architectures, use the crates.io installation above. See [npm distribution source](https://github.com/eddyflores100-lang/cargo-buildpass/tree/npm-distribution-v0.2.2/npm) for the wrapper and reproducible artifact preparation. The npm distribution is not an independent security certification.
+
 ## Install from GitHub
 
 Install directly from the public Git repository using a reviewed, full commit SHA:
