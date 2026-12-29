@@ -1,0 +1,5 @@
+native/linux-x64/
+native/win32-x64/
+native/darwin-arm64/
+*.tgz
+node_modules/
