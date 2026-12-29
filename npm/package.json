@@ -1,0 +1,15 @@
+{
+  "name": "cargo-buildpass",
+  "version": "0.2.2",
+  "description": "Verified Rust dependency-change review CLI: npm distribution of Cargo BuildPass 0.2.2",
+  "license": "MIT",
+  "author": "AliceLabs LLC",
+  "repository": {"type":"git","url":"git+https://github.com/eddyflores100-lang/cargo-buildpass.git"},
+  "homepage": "https://github.com/eddyflores100-lang/cargo-buildpass",
+  "bugs": {"url":"https://github.com/eddyflores100-lang/cargo-buildpass/issues"},
+  "bin": {"cargo-buildpass":"bin/cargo-buildpass.cjs"},
+  "files": ["bin/cargo-buildpass.cjs","native","README.md","LICENSE"],
+  "engines": {"node":">=18"},
+  "keywords":["rust","cargo","supply-chain","security","dependencies","ci"],
+  "publishConfig": {"access":"public"}
+}
