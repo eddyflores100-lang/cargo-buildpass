@@ -1,0 +1,24 @@
+{
+  "source_commit": "fa7ce87186ef832c7b1ad95eebe1cee2471641d3",
+  "release": "v0.2.2",
+  "binaries": {
+    "linux-x64": {
+      "file": "native/linux-x64/cargo-buildpass",
+      "sha256": "472e366794a688b5427ac03232210026e7d59237fc706da34a464c4b44f738df",
+      "artifact_sha256": "ca56442c92875378d0839f7420583f930450a531aef9262e7ec053b3c1d7606c",
+      "source_asset": "cargo-buildpass-0.2.2-linux-x86_64"
+    },
+    "win32-x64": {
+      "file": "native/win32-x64/cargo-buildpass.exe",
+      "sha256": "7eb2ad9dfe45f6441283344b55df2531871a29a72002c511b52422856bf4fe6e",
+      "artifact_sha256": "da85e091e727718a5048993a9f745ba7f91e612a1323d085c6aa8032bedd8f45",
+      "source_asset": "cargo-buildpass-0.2.2-windows-amd64.exe"
+    },
+    "darwin-arm64": {
+      "file": "native/darwin-arm64/cargo-buildpass",
+      "sha256": "38fcc97376b60a9abece086aefcb8d8d2ad56fc5efbffb73e3e1ba84777eefb1",
+      "artifact_sha256": "dec118551042005c12587732d4ee7d24bcfd663fe3f7e81bc53950bd51591290",
+      "source_asset": "cargo-buildpass-0.2.2-macos-arm64"
+    }
+  }
+}
